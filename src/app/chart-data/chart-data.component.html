@@ -1,0 +1,58 @@
+<div class="container my-4">
+  <h3 class="text-center mb-4 text-primary">Visitors Table</h3>
+  <div class="d-flex flex-wrap align-items-center justify-content-center mb-3">
+    <div class="form-group d-flex align-items-center">
+      <label class="me-2 fw-semibold">View: </label>
+      <select
+        class="form-select form-select-sm w-auto"
+        [(ngModel)]="view"
+        (change)="changeView(view)"
+      >
+        <option value="table">Table</option>
+        <option value="line">Line</option>
+        <option value="column">Column</option>
+        <option value="pie">Pie</option>
+      </select>
+    </div>
+    <div class="form-group d-flex align-items-center">
+      <label class="me2 fw-semibold">Highlight if &gt;</label>
+      <input
+        type="number"
+        class="form-control form-control-sm w-25"
+        [(ngModel)]="thresholdPercent"
+      />
+      <span class="ms-2">%</span>
+    </div>
+  </div>
+  <div *ngIf="view === 'table'" class="table-responsive shadow-sm rounded">
+    <table class="table table-bordered align-middle text-center">
+      <thead class="table-dark">
+        <tr>
+          <th>Hour</th>
+          <th *ngFor="let d of days">{{ d }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let h of hours; let r = index">
+          <td class="fw-bold bg-light">{{ formatHourLabel(h) }}</td>
+          <td
+            *ngFor="let d of days; let c = index"
+            [class.table-danger]="isHighlighted(r, c)"
+          >
+            {{ matrix[r][c] ?? 0 }}
+            <div class="text-muted small">
+              ({{ cellPercent(r, c) | number : "1.1-1" }}%)
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="view !== 'table'" class="card shadow-sm p-3 mt-4">
+    <highcharts-chart
+      [Highcharts]="Highcharts"
+      [options]="chartOptions"
+      style="width: 100%; height: 520px; display: block"
+    ></highcharts-chart>
+  </div>
+</div>

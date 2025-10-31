@@ -1,0 +1,55 @@
+<div class="video-player">
+  <video
+    controlsList="nodedownload"
+    width="100%"
+    #video
+    [src]="myLink"
+    (loadedmetadata)="onloadedmetadata()"
+    (timeupdate)="onTimeUpdate()"
+    preload="metadata"
+  ></video>
+  <div class="controls">
+    <button (click)="skip(-10)" class="btn btn-light">
+      <i class="fa fa-backward" aria-hidden="true"></i>
+    </button>
+    <button class="btn btn-info" (click)="togglePlay()" class="icon-btn">
+      <i *ngIf="!playing" class="fa fa-play" aria-hidden="true"></i>
+      <i *ngIf="playing" class="fa fa-pause" aria-hidden="true"></i>
+    </button>
+    <button (click)="skip(10)" class="btn btn-light">
+      <i class="fa fa-forward" aria-hidden="true"></i>
+    </button>
+    <div class="speed-control">
+      <i class="fa fa-tachometer" aria-hidden="true"></i>
+      <select [(ngModel)]="playbackRate" (change)="changeSpeed(playbackRate)">
+        <option *ngFor="let s of [0.5, 1, 1.25, 1.5, 2]" [value]="s">
+          {{ s }}
+        </option>
+      </select>
+      <div class="time">
+        {{ currentTime | number : "1.0-0" }} /
+        {{ duration | number : "1.0-0" }} sec
+      </div>
+    </div>
+  </div>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    [value]="scrubVal"
+    (input)="seek($any($event.target).value)"
+    style="width: 100%; margin-top: 8px"
+  />
+  <div class="thumbnails" *ngIf="showThumbnails">
+    <div
+      *ngFor="let t of thumbnails"
+      class="thumb"
+      (click)="jumpTo(t.time)"
+      title="{{ t.time | number : '1.0-0' }}s"
+    >
+      <img [src]="t.dataUrl" alt="thumb" />
+      <div class="label">{{ t.time | number : "1.0-0" }}s</div>
+    </div>
+  </div>
+  <canvas #canvas style="display: none"></canvas>
+</div>
